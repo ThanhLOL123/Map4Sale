@@ -51,7 +51,7 @@ One map shows one country at a time; **Hàn Quốc | Đài Loan** in `AppHeader`
 
 ### Basemaps
 
-`src/map/basemaps.ts` holds the sources. Streets are OpenFreeMap vector tiles (no key), drawn by MapLibre inside Leaflet: `StreetLayer.tsx` lazy-loads `streetGL.ts`, which also rewrites the style's labels to Vietnamese → English → romanised. If WebGL2 or the style is unavailable it falls back to OSM raster. Satellite is Mapbox raster and only offered when `VITE_MAPBOX_TOKEN` is set.
+`src/map/basemaps.ts` holds the sources. Streets are OpenFreeMap vector tiles (no key), drawn by MapLibre inside Leaflet: `StreetLayer.tsx` lazy-loads `streetGL.ts`, which also rewrites the style's labels per country (`COUNTRIES[…].mapLabelFields`: Korea is English/romanised and never Hangul, Taiwan is Vietnamese first). If WebGL2 or the style is unavailable it falls back to OSM raster. Satellite is Mapbox raster and only offered when `VITE_MAPBOX_TOKEN` is set.
 
 ### Activity tracking
 

@@ -247,7 +247,7 @@ export default function MapView() {
                 zoomOffset={SATELLITE.zoomOffset}
               />
             ) : (
-              <StreetLayer />
+              <StreetLayer country={country} />
             )}
             <ProvinceLayer country={country} />
             <MapController selected={selected} mobileView={mobileView} basemap={basemap} />

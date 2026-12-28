@@ -39,6 +39,9 @@ export interface CountryConfig {
   defaultPin: [number, number];
   /** ISO 3166-1 alpha-2, for Nominatim's `countrycodes`. */
   geocodeCode: string;
+  /** Which name the street map prints for a place: the first of these fields
+   *  the tile data has. A place with none of them gets no label. */
+  mapLabelFields: string[];
 }
 
 const TUITION_TABLE_NOTE =
@@ -70,6 +73,10 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     },
     defaultPin: [37.5665, 126.978],
     geocodeCode: 'kr',
+    // English or romanised only. `name` and `name_en` are left out on purpose:
+    // both hold the Hangul when a place has no English name. Staff cannot read
+    // that, so such places go unlabelled.
+    mapLabelFields: ['name:en', 'name:latin'],
   },
 
   tw: {
@@ -101,6 +108,7 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     },
     defaultPin: [25.0173, 121.5398],
     geocodeCode: 'tw',
+    mapLabelFields: ['name:vi', 'name:en', 'name_en', 'name:latin', 'name'],
   },
 };
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { TileLayer, useMap } from 'react-leaflet';
+import { COUNTRIES, type CountryCode } from '../lib/countries';
 import { STREET, STREET_FALLBACK } from './basemaps';
 
 /**
@@ -10,8 +11,9 @@ import { STREET, STREET_FALLBACK } from './basemaps';
  * If it cannot start (no WebGL2, chunk or style unreachable) the map falls back
  * to stock OSM raster: its labels are in the local script, but that beats blank.
  */
-export default function StreetLayer() {
+export default function StreetLayer({ country }: { country: CountryCode }) {
   const map = useMap();
+  const { mapLabelFields } = COUNTRIES[country];
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function StreetLayer() {
     import('./streetGL')
       .then(({ addStreetLayer }) => {
         if (cancelled) return;
-        remove = addStreetLayer(map, () => {
+        remove = addStreetLayer(map, mapLabelFields, () => {
           if (!cancelled) setFailed(true);
         });
       })
@@ -41,7 +43,7 @@ export default function StreetLayer() {
       cancelled = true;
       remove?.();
     };
-  }, [map, failed]);
+  }, [map, failed, mapLabelFields]);
 
   if (!failed) return null;
   return (
