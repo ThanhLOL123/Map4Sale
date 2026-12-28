@@ -10,24 +10,12 @@
 
 const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined;
 
-/**
- * CARTO began requiring a key for their basemaps: without one every tile comes
- * back stamped "API KEY REQUIRED". The key is free (fair use, 5M tiles/month)
- * from https://carto.com/basemaps/apikey and needs no CARTO account.
- *
- * Optional like the Mapbox token — with no key the map still works, it just
- * carries CARTO's watermark, which is better than falling back to stock OSM
- * raster: that renders Korean place names in Hangul, and the staff reading this
- * map are Vietnamese.
- */
-const cartoKey = import.meta.env.VITE_CARTO_API_KEY as string | undefined;
-
 /** False when VITE_MAPBOX_TOKEN is unset; the satellite toggle is then hidden. */
 export const satelliteAvailable = Boolean(mapboxToken);
 
 export type Basemap = 'street' | 'satellite';
 
-export interface BasemapSpec {
+interface RasterSpec {
   url: string;
   attribution: string;
   maxZoom: number;
@@ -44,16 +32,24 @@ export interface BasemapSpec {
 // The boundary credit (KOSTAT, or the Taiwan source) is not here: it rides on
 // the country's GeoJSON layer (see countryMaps.ts), so these stay country-free.
 
-const STREET: BasemapSpec = {
-  url:
-    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png' +
-    (cartoKey ? `?key=${cartoKey}` : ''),
+/**
+ * Streets come from OpenFreeMap: no key, no account, no request limit. They are
+ * vector tiles, which is what lets streetGL.ts choose the label language.
+ */
+export const STREET = {
+  styleUrl: 'https://tiles.openfreemap.org/styles/liberty',
   attribution:
-    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors ' +
-    '&copy; <a href="https://carto.com/attributions">CARTO</a>',
-  maxZoom: 20,
-  tileSize: 256,
-  zoomOffset: 0,
+    '<a href="https://openfreemap.org">OpenFreeMap</a> ' +
+    '&copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> ' +
+    'Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  maxZoom: 19,
+};
+
+/** Used only when the vector layer cannot start; see StreetLayer.tsx. */
+export const STREET_FALLBACK = {
+  url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution:
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 };
 
 /**
@@ -64,7 +60,7 @@ const STREET: BasemapSpec = {
  * one zoom level too low and the imagery renders subtly soft — it reads as poor
  * imagery rather than a bug, which makes it easy to ship by accident.
  */
-const SATELLITE: BasemapSpec = {
+export const SATELLITE: RasterSpec = {
   url:
     'https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/{z}/{x}/{y}' +
     `?access_token=${mapboxToken ?? ''}`,
@@ -74,9 +70,4 @@ const SATELLITE: BasemapSpec = {
   maxZoom: 19,
   tileSize: 512,
   zoomOffset: -1,
-};
-
-export const BASEMAPS: Record<Basemap, BasemapSpec> = {
-  street: STREET,
-  satellite: SATELLITE,
 };
