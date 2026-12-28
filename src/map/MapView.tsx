@@ -3,7 +3,7 @@ import L, { type Map as LeafletMap } from 'leaflet';
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import AppHeader from '../components/AppHeader';
-import { BASEMAPS, type Basemap } from './basemaps';
+import { SATELLITE, STREET, type Basemap } from './basemaps';
 import { COUNTRIES } from '../lib/countries';
 import { EMPTY_FILTERS } from '../lib/filters';
 import { useCountry } from '../lib/useCountry';
@@ -14,6 +14,7 @@ import DetailDrawer from './DetailDrawer';
 import FilterBar from './FilterBar';
 import MapControls from './MapControls';
 import ProvinceLayer from './ProvinceLayer';
+import StreetLayer from './StreetLayer';
 import SideList, { type SortKey } from './SideList';
 import { createClusterIcon, createSchoolIcon } from './schoolIcon';
 import './leafletIcon';
@@ -152,7 +153,6 @@ export default function MapView() {
   const [mobileView, setMobileView] = useState<MobileView>('map');
   const [map, setMap] = useState<LeafletMap | null>(null);
   const [basemap, setBasemap] = useState<Basemap>('street');
-  const tiles = BASEMAPS[basemap];
 
   const [presentation, setPresentation] = useState(false);
   const { active: isFullscreen, request: requestFullscreen, exit: exitFullscreen } = useFullscreen();
@@ -232,19 +232,23 @@ export default function MapView() {
             center={home.center}
             zoom={home.zoom}
             minZoom={6}
+            // Set here because the vector street layer, unlike a TileLayer, does
+            // not report a limit and marker clustering requires one.
+            maxZoom={STREET.maxZoom}
             zoomControl={false} // replaced by <MapControls />
             className="leaflet-host"
           >
-            {/* Keyed on the basemap: react-leaflet cannot swap a tile layer's
-                url and tileSize in place, so the layer is remounted instead. */}
-            <TileLayer
-              key={basemap}
-              attribution={tiles.attribution}
-              url={tiles.url}
-              maxZoom={tiles.maxZoom}
-              tileSize={tiles.tileSize}
-              zoomOffset={tiles.zoomOffset}
-            />
+            {basemap === 'satellite' ? (
+              <TileLayer
+                attribution={SATELLITE.attribution}
+                url={SATELLITE.url}
+                maxZoom={SATELLITE.maxZoom}
+                tileSize={SATELLITE.tileSize}
+                zoomOffset={SATELLITE.zoomOffset}
+              />
+            ) : (
+              <StreetLayer />
+            )}
             <ProvinceLayer country={country} />
             <MapController selected={selected} mobileView={mobileView} basemap={basemap} />
             <MarkerClusterGroup

@@ -49,6 +49,10 @@ One map shows one country at a time; **Hàn Quốc | Đài Loan** in `AppHeader`
 - Columns are reused, not renamed: `name_kr` holds the Chinese name for Taiwan and `topik_req` holds TOCFL; the labels come from `COUNTRIES`.
 - Tuition's "first number" is million KRW in Korea and **thousand TWD** in Taiwan — `tuitionValue()` in `filters.ts` applies that (and scales an unseparated `55000` down).
 
+### Basemaps
+
+`src/map/basemaps.ts` holds the sources. Streets are OpenFreeMap vector tiles (no key), drawn by MapLibre inside Leaflet: `StreetLayer.tsx` lazy-loads `streetGL.ts`, which also rewrites the style's labels to Vietnamese → English → romanised. If WebGL2 or the style is unavailable it falls back to OSM raster. Satellite is Mapbox raster and only offered when `VITE_MAPBOX_TOKEN` is set.
+
 ### Activity tracking
 
 `src/lib/activity.ts` is the only tracker: `trackEvent()` buffers events and flushes them in batches with `fetch(..., { keepalive: true })` — **direct PostgREST inserts under RLS, not an Edge Function** (the trigger already stamps identity and time, and a function could not tell a real click from a scripted one either). `Prefer: return=minimal` is load-bearing: asking for the inserted rows back would need a select policy sale users must not have.
